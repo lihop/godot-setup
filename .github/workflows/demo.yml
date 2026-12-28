@@ -51,10 +51,9 @@ jobs:
             os: windows-latest
             arch: x86_32
             version: "v4.4.1"
-          # arm32 hangs on ubuntu with v4.5.1
+          # Hosted arm64 runners cannot execute 32-bit ARM binaries.
           - os: ubuntu-latest
             arch: arm32
-            version: "v4.5.1"
           # mono hangs on macos
           - os: macos-latest
             mono: true
@@ -133,6 +132,34 @@ jobs:
         run: |
           set -o pipefail
           godot --rendering-driver ${{ matrix.driver }} --path test_project --quit-after 600 2>&1 | tee output.log
+          grep -q 'Test success!' output.log
+
+  windowed-mesa:
+    name: windowed windows mesa ${{ matrix.variant }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [none, llvmpipe, software, both]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Godot
+        uses: ./
+        with:
+          version: v4.5.1
+      - name: Run project in a window
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          case "${{ matrix.variant }}" in
+            llvmpipe) export GALLIUM_DRIVER=llvmpipe ;;
+            software) export LIBGL_ALWAYS_SOFTWARE=1 ;;
+            both) export GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 ;;
+          esac
+          godot --rendering-driver opengl3 --path test_project --quit-after 600 2>&1 | tee output.log
           grep -q 'Test success!' output.log
 
   with_alias:
