@@ -1,10 +1,8 @@
 name: "Build"
 on:
-  workflow_dispatch:
-  # TEMP: push and daily schedule triggers disabled while iterating on Windows windowed runs.
-  # push:
-  # schedule: # Test daily.
-  #   - cron: 0 10 * * *
+  push:
+  schedule: # Test daily.
+    - cron: 0 10 * * *
 
 jobs:
   run-godot:
@@ -134,41 +132,6 @@ jobs:
         run: |
           set -o pipefail
           godot --rendering-driver ${{ matrix.driver }} --path test_project --quit-after 600 2>&1 | tee output.log
-          grep -q 'Test success!' output.log
-
-  windowed-mesa:
-    name: windowed windows mesa ${{ matrix.variant }}
-    runs-on: windows-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [none, llvmpipe, software, both, d3d12, nomesa]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-      - name: Setup Godot
-        uses: ./
-        with:
-          version: v4.5.1
-      - name: Remove Mesa libraries
-        if: matrix.variant == 'nomesa'
-        shell: pwsh
-        run: |
-          $dir = Split-Path (Get-Command godot).Source
-          Get-ChildItem $dir -Filter *.dll | Where-Object LinkType | ForEach-Object { "removing $($_.Name)"; Remove-Item $_.FullName }
-      - name: Run project in a window
-        shell: bash
-        timeout-minutes: 3
-        run: |
-          set -o pipefail
-          case "${{ matrix.variant }}" in
-            d3d12) export GALLIUM_DRIVER=d3d12 ;;
-            llvmpipe) export GALLIUM_DRIVER=llvmpipe ;;
-            software) export LIBGL_ALWAYS_SOFTWARE=1 ;;
-            both) export GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 ;;
-          esac
-          godot --rendering-driver opengl3 --path test_project --quit-after 600 2>&1 | tee output.log
           grep -q 'Test success!' output.log
 
   with_alias:
