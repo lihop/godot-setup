@@ -1,8 +1,10 @@
 name: "Build"
 on:
-  push:
-  schedule: # Test daily.
-    - cron: 0 10 * * *
+  workflow_dispatch:
+  # TEMP: push and daily schedule triggers disabled while iterating on Windows windowed runs.
+  # push:
+  # schedule: # Test daily.
+  #   - cron: 0 10 * * *
 
 jobs:
   run-godot:
