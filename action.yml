@@ -19,8 +19,12 @@ inputs:
     description: "Name of the Godot executable that will be added to PATH"
     required: false
     default: "godot"
+  mesa:
+    description: "Windows only. Install mesa-dist-win software OpenGL next to Godot. Off by default because Godot falls back to ANGLE on runners without a GPU, and Mesa prevents that fallback."
+    required: false
+    default: false
   cache:
-    description: "Whether to save/restore Godot download (and mesa-dist-win on Windows runners) to/from cache"
+    description: "Whether to save/restore Godot download (and mesa-dist-win, if enabled) to/from cache"
     required: false
     default: true
   export-templates:
@@ -28,7 +32,7 @@ inputs:
     required: false
     default: false
   github-token:
-    description: "GitHub token. Used to avoid API rate limits when downloading the mesa-dist-win release from GitHub on Windows runners. Defaults to secrets.GITHUB_TOKEN"
+    description: "GitHub token. Used to avoid API rate limits when downloading the mesa-dist-win release from GitHub on Windows runners when `mesa` is enabled. Defaults to secrets.GITHUB_TOKEN"
     required: false
     default: ${{ github.token }}
 runs:

@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ["v4.3", "v4.4.1", "v4.5.1", "v4.6.3", "v4.7.2"]
-        variant: [none, nomesa, d3d12]
+        variant: [default, mesa]
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -21,17 +21,11 @@ jobs:
         uses: ./
         with:
           version: ${{ matrix.version }}
-      - name: Remove Mesa libraries
-        if: matrix.variant == 'nomesa'
-        shell: pwsh
-        run: |
-          $dir = Split-Path (Get-Command godot).Source
-          Get-ChildItem $dir -Filter *.dll | Where-Object LinkType | ForEach-Object { "removing $($_.Name)"; Remove-Item $_.FullName }
+          mesa: ${{ matrix.variant == 'mesa' }}
       - name: Run project in a window
         shell: bash
         timeout-minutes: 3
         run: |
           set -o pipefail
-          if [ "${{ matrix.variant }}" = d3d12 ]; then export GALLIUM_DRIVER=d3d12; fi
           godot --rendering-driver opengl3 --path test_project --quit-after 600 2>&1 | tee output.log
           grep -q 'Test success!' output.log

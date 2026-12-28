@@ -61,7 +61,8 @@ If you only need **headless, export, or platform-agnostic functionality** for CI
 
 # For Linux runners the setup-godot action will start an Xserver and export the DISPLAY environment variable as appropriate.
 # This means you can run the exported project without having to set up an Xserver or use `xvfb-run`.
-# For Windows runners the action will setup OpenGL using [mesa-dist-win](https://github.com/pal1000/mesa-dist-win).
+# On Windows runners Godot falls back to ANGLE (Direct3D) when no OpenGL driver is available, so no setup is needed.
+# Set `mesa: true` to install software OpenGL from [mesa-dist-win](https://github.com/pal1000/mesa-dist-win) instead.
 # macOS runners support OpenGL applications out of the box.
 - name: Run exported project
   run: ./exports/linux.x86_64/MyCoolGame.x86_64
