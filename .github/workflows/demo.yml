@@ -141,7 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [none, llvmpipe, software, both]
+        variant: [none, llvmpipe, software, both, d3d12, nomesa]
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -149,12 +149,19 @@ jobs:
         uses: ./
         with:
           version: v4.5.1
+      - name: Remove Mesa libraries
+        if: matrix.variant == 'nomesa'
+        shell: pwsh
+        run: |
+          $dir = Split-Path (Get-Command godot).Source
+          Get-ChildItem $dir -Filter *.dll | Where-Object LinkType | ForEach-Object { "removing $($_.Name)"; Remove-Item $_.FullName }
       - name: Run project in a window
         shell: bash
         timeout-minutes: 3
         run: |
           set -o pipefail
           case "${{ matrix.variant }}" in
+            d3d12) export GALLIUM_DRIVER=d3d12 ;;
             llvmpipe) export GALLIUM_DRIVER=llvmpipe ;;
             software) export LIBGL_ALWAYS_SOFTWARE=1 ;;
             both) export GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 ;;
