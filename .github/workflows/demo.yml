@@ -108,6 +108,33 @@ jobs:
         working-directory: test_project
         run: .\test.exe -and Select-String -Path "$env:Appdata\Godot\app_userdata\test\test.log" -Pattern "Test success!"
 
+  windowed:
+    name: windowed ${{ matrix.os }} ${{ matrix.version }} ${{ matrix.driver }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    # Vulkan has no GPU on hosted runners, so it only reports what works.
+    continue-on-error: ${{ matrix.driver == 'vulkan' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        version: ["v4.3", "v4.5.1", "v4.7.2"]
+        driver: [opengl3, vulkan]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Godot
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+      - name: Run project in a window
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          godot --rendering-driver ${{ matrix.driver }} --path test_project --quit-after 600 2>&1 | tee output.log
+          grep -q 'Test success!' output.log
+
   with_alias:
     name: "with alias"
     runs-on: ubuntu-latest
