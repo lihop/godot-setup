@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/lihop/setup-godot/compare/v3.0.1...HEAD)
 
+### Fixed
+
+- Run arm32 Godot on arm64 runners whose CPUs cannot execute 32-bit ARM code, by registering QEMU user emulation for it. Previously Godot failed to start on those runners with "Exec format error".
+
 ## [v3.0.1](https://github.com/lihop/setup-godot/compare/v3.0.0...v3.0.1) - 2026-07-10
 
 ### Fixed
